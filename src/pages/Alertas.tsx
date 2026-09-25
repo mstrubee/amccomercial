@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import React, { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -344,6 +345,7 @@ export default function Alertas() {
           <p className="text-muted-foreground mt-1">Gestión y seguimiento de alertas por proyecto</p>
         </div>
         <div className="flex gap-2">
+          <ExportModuloButton modulo="alertas" />
           <Button variant="outline" size="sm" onClick={() => handleDetectDuplicates(true)} disabled={detectingDuplicates}>
             {detectingDuplicates ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Copy className="w-4 h-4 mr-1" />}
             {detectingDuplicates ? "Analizando..." : "Detectar duplicados IA"}

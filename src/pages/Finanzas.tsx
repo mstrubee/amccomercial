@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, DollarSign, BarChart3, Loader2 } from "lucide-react";
@@ -135,9 +136,12 @@ export default function Finanzas() {
 
   return (
     <div className="space-y-8">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-foreground">Finanzas</h1>
-        <p className="text-muted-foreground mt-1">Análisis financiero — Cotizaciones efectivas vs. potenciales (UF)</p>
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Finanzas</h1>
+          <p className="text-muted-foreground mt-1">Análisis financiero — Cotizaciones efectivas vs. potenciales (UF)</p>
+        </div>
+        <ExportModuloButton modulo="finanzas" />
       </motion.div>
 
       {/* KPIs */}

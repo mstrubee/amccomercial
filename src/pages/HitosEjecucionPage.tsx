@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Pencil, Settings, CalendarIcon, ChevronRight, ChevronDown, Download, Upload } from "lucide-react";
@@ -211,6 +212,7 @@ export default function HitosEjecucionPage() {
       </div>
 
       <div className="flex gap-2">
+        <ExportModuloButton modulo="hitos" />
         <Button onClick={() => setShowAddCol(true)} size="sm"><Plus className="w-4 h-4 mr-1" /> Agregar columna</Button>
         <Button variant="outline" size="sm" onClick={() => {
           const rootRows = rows.filter(r => !r.parent_id);

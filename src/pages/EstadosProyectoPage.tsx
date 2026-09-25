@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState } from "react";
 import { useEstadosProyecto, useCreateEstadoProyecto, useUpdateEstadoProyecto, useDeleteEstadoProyecto, EstadoProyecto } from "@/hooks/useEstadosProyecto";
 import { Button } from "@/components/ui/button";
@@ -52,9 +53,12 @@ export default function EstadosProyectoPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Estado (x Proyecto)</h1>
-        <p className="text-muted-foreground mt-1">Gestiona los estados disponibles para los proyectos</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Estado (x Proyecto)</h1>
+          <p className="text-muted-foreground mt-1">Gestiona los estados disponibles para los proyectos</p>
+        </div>
+        <ExportModuloButton modulo="estados_proyecto" />
       </div>
 
       {/* Add new */}

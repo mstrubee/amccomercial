@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useEffect, useMemo, Fragment, useRef, useCallback, memo, useDeferredValue } from "react";
 import { toast } from "sonner";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -1057,6 +1058,7 @@ export default function Proyectos() {
           <p className="text-muted-foreground mt-1">Base de datos de proyectos</p>
         </div>
         <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="proyectos" />
           <Button className="gap-2" onClick={() => setShowCreate(true)}>
             <Plus className="w-4 h-4" />
             Nuevo Proyecto

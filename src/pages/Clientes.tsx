@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -55,6 +56,7 @@ export default function Clientes() {
           <h1 className="text-3xl font-bold text-foreground">Clientes y Captadores</h1>
           <p className="text-muted-foreground mt-1">Base de datos de contactos por categoría</p>
         </div>
+        <ExportModuloButton modulo="clientes" />
       </motion.div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>

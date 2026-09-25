@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import JSZip from "jszip";
@@ -183,6 +184,7 @@ export default function AdminNotas() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="notas" />
           <Button
             variant="outline"
             disabled={exportando || notas.length === 0}

@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useMemo } from "react";
 import { useActivityLog, useRetentionSetting, useUpdateRetention, useCleanupActivityLog } from "@/hooks/useActivityLog";
 import { useQuery } from "@tanstack/react-query";
@@ -141,9 +142,12 @@ export default function Reporteria() {
           <h1 className="text-2xl font-bold text-foreground">Reportería de Actividad</h1>
           <p className="text-muted-foreground text-sm">Historial de acciones realizadas por los usuarios</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setShowSettings(!showSettings)}>
-          <Settings2 className="w-4 h-4 mr-2" /> Configuración
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="reporteria" />
+          <Button variant="outline" size="sm" onClick={() => setShowSettings(!showSettings)}>
+            <Settings2 className="w-4 h-4 mr-2" /> Configuración
+          </Button>
+        </div>
       </div>
 
       {showSettings && (

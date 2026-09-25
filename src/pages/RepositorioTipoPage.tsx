@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -84,10 +85,13 @@ export default function RepositorioTipoPage() {
           <h1 className="text-3xl font-bold text-foreground">Repositorio Tipo</h1>
           <p className="text-muted-foreground mt-1">Plantilla maestra de carpetas para proyectos</p>
         </div>
-        <Button className="gap-2" onClick={() => setCreatingRoot(true)}>
-          <FolderPlus className="w-4 h-4" />
-          Nueva Carpeta Raíz
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="repositorio_tipo" />
+          <Button className="gap-2" onClick={() => setCreatingRoot(true)}>
+            <FolderPlus className="w-4 h-4" />
+            Nueva Carpeta Raíz
+          </Button>
+        </div>
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex-1 bg-card rounded-xl border border-border shadow-sm p-4 overflow-auto">

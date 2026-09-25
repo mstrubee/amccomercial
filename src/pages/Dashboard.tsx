@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Building2, FolderKanban, TrendingUp, DollarSign, Bell, AlertTriangle } from "lucide-react";
@@ -163,9 +164,12 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Resumen de gestión comercial AMC</p>
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground mt-1">Resumen de gestión comercial AMC</p>
+        </div>
+        <ExportModuloButton modulo="resumen" />
       </motion.div>
 
       {/* KPIs Row 1 */}

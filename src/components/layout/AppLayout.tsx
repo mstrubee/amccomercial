@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import logoAmc from "@/assets/logo-amc.png";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import PersonalizacionDialog from "@/components/personalizacion/PersonalizacionDialog";
+import { ExportAdminProvider } from "@/components/export/ExportAdminContext";
 import FloatingUserStatus from "@/components/presence/FloatingUserStatus";
 import FloatingChat from "@/components/mensajeria/FloatingChat";
 import BackToProyectoFloat from "@/components/proyectos/BackToProyectoFloat";
@@ -248,11 +249,13 @@ export default function AppLayout({ children, isAdmin, isUsuarioTipo1, isCaptado
       </motion.aside>
 
       <main className="flex-1 overflow-hidden">
-        <div className="p-8 h-full overflow-auto">{children}</div>
+        <div className="p-8 h-full overflow-auto"><ExportAdminProvider isAdmin={isAdmin}>{children}</ExportAdminProvider></div>
       </main>
 
       {/* Personalización Dialog */}
-      <PersonalizacionDialog open={personalizacionOpen} onOpenChange={setPersonalizacionOpen} />
+      <ExportAdminProvider isAdmin={isAdmin}>
+        <PersonalizacionDialog open={personalizacionOpen} onOpenChange={setPersonalizacionOpen} />
+      </ExportAdminProvider>
       <BackToProyectoFloat />
       <BackToMencionesFloat />
     </div>

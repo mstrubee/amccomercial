@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, RotateCcw, Save, Upload, Trash2, Image } from "lucide-react";
 import { toast } from "sonner";
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 
 const FONT_OPTIONS = [
   { value: "Inter", label: "Inter" },
@@ -242,7 +243,10 @@ export default function PersonalizacionDialog({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-lg">Personalización</DialogTitle>
+          <div className="flex items-center justify-between gap-2 pr-8">
+            <DialogTitle className="text-lg">Personalización</DialogTitle>
+            <ExportModuloButton modulo="personalizacion" />
+          </div>
         </DialogHeader>
 
         {isLoading ? (

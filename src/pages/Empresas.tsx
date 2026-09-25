@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, ChevronDown, ChevronRight, Calendar, Pencil, Trash2, PlusCircle, Loader2 } from "lucide-react";
@@ -67,10 +68,13 @@ export default function Empresas() {
           <h1 className="text-3xl font-bold text-foreground">Empresas Representadas</h1>
           <p className="text-muted-foreground mt-1">Gestiona las empresas y sus condiciones comerciales</p>
         </div>
-        <Button className="gap-2" onClick={() => setShowCreate(true)}>
-          <Plus className="w-4 h-4" />
-          Nueva Empresa
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="empresas" />
+          <Button className="gap-2" onClick={() => setShowCreate(true)}>
+            <Plus className="w-4 h-4" />
+            Nueva Empresa
+          </Button>
+        </div>
       </motion.div>
 
       {(!empresas || empresas.length === 0) && (

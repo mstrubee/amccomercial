@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState } from "react";
 import { useEstadosAmc, useCreateEstadoAmc, useUpdateEstadoAmc, useDeleteEstadoAmc, EstadoAmc } from "@/hooks/useEstadosAmc";
 import { Button } from "@/components/ui/button";
@@ -64,9 +65,12 @@ export default function EstadosAmcPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Estado AMC (x Empresa)</h1>
-        <p className="text-muted-foreground mt-1">Gestiona los estados AMC disponibles para las empresas en los proyectos</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Estado AMC (x Empresa)</h1>
+          <p className="text-muted-foreground mt-1">Gestiona los estados AMC disponibles para las empresas en los proyectos</p>
+        </div>
+        <ExportModuloButton modulo="estados_amc" />
       </div>
 
       {/* Add new */}

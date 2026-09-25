@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import * as XLSX from "xlsx";
 import { supabase } from "@/integrations/supabase/client";
@@ -1225,11 +1226,14 @@ export default function CargaMasiva() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Carga Masiva de Proyectos</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Descarga la plantilla, complétala y súbela para crear múltiples proyectos.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Carga Masiva de Proyectos</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Descarga la plantilla, complétala y súbela para crear múltiples proyectos.
+          </p>
+        </div>
+        <ExportModuloButton modulo="carga_masiva" />
       </div>
 
       {/* Step 1 */}

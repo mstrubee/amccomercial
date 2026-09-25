@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { HardDrive, CheckCircle2, XCircle, ExternalLink, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -106,11 +107,14 @@ export default function DrivePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Drive</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Gestión de la conexión con Google Drive para la sincronización de repositorios.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Drive</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Gestión de la conexión con Google Drive para la sincronización de repositorios.
+          </p>
+        </div>
+        <ExportModuloButton modulo="drive" />
       </div>
 
       <Card className="max-w-lg">

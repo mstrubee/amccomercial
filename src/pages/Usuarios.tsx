@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Plus, Pencil, Trash2, Loader2, Shield, UserCheck, Clock, Link2, Link2Off, Settings2, Copy, Building2, Check, Sparkles } from "lucide-react";
@@ -148,6 +149,7 @@ export default function Usuarios() {
           <p className="text-muted-foreground mt-1">Gestión de acceso al sistema</p>
         </div>
         <div className="flex items-center gap-2">
+          <ExportModuloButton modulo="usuarios" />
           <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => setShowIntegracionIA(true)}>
             <Sparkles className="w-3.5 h-3.5" /> Integración IA
           </Button>

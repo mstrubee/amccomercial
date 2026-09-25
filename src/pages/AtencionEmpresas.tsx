@@ -1,3 +1,4 @@
+import ExportModuloButton from "@/components/export/ExportModuloButton";
 import { useState, useMemo } from "react";
 import { useEmpresas } from "@/hooks/useEmpresas";
 import { useProyectos } from "@/hooks/useProyectos";
@@ -277,6 +278,7 @@ export default function ReunionesPage() {
           {completedItems}/{totalItems} completados · {filtered.length} registros
         </span>
 
+        <ExportModuloButton modulo="reuniones" />
         {(() => {
           const selectedCount = filtered.filter(g => selectedKeys[`${g.proyectoId}|${g.empresaId}`]).length;
           const allSelected = filtered.length > 0 && selectedCount === filtered.length;
