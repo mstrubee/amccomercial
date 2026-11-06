@@ -66,6 +66,7 @@ const HitosEjecucionPage = lazyWithRetry(() => import("@/pages/HitosEjecucionPag
 const AdminNotas = lazyWithRetry(() => import("@/pages/AdminNotas"));
 const Menciones = lazyWithRetry(() => import("@/pages/Menciones"));
 const NotFound = lazyWithRetry(() => import("@/pages/NotFound"));
+const MigracionDatos = lazyWithRetry(() => import("@/pages/MigracionDatos"));
 
 const PageFallback = () => (
   <div className="flex flex-1 items-center justify-center py-20">
@@ -130,6 +131,7 @@ function AppRoutes() {
           {isAdmin && <Route path="/drive" element={<DrivePage />} />}
           {isAdmin && <Route path="/hitos-ejecucion" element={<HitosEjecucionPage />} />}
           {isAdmin && <Route path="/notas" element={<AdminNotas />} />}
+          {isAdmin && <Route path="/migracion-datos" element={<MigracionDatos />} />}
           {(isAdmin || isUsuarioTipo1 || isCaptador) && <Route path="/clientes" element={<Clientes />} />}
           {isAdmin && <Route path="/reporteria" element={<Reporteria />} />}
           <Route path="/calendario" element={<Calendario />} />

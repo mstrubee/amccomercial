@@ -23,6 +23,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   StickyNote,
+  Database,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -86,6 +87,7 @@ export default function AppLayout({ children, isAdmin, isUsuarioTipo1, isCaptado
     { path: "/drive", label: "Drive", allowTipo1: false, icon: HardDrive },
     { path: "/hitos-ejecucion", label: "Hitos Ejecución Proyectos", allowTipo1: false, icon: ClipboardList },
     { path: "/notas", label: "Notas", allowTipo1: false, icon: StickyNote },
+    { path: "/migracion-datos", label: "Migración de datos", allowTipo1: false, icon: Database },
   ];
 
   const adminSubItems = isAdmin
