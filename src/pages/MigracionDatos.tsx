@@ -13,12 +13,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 import { descargarBlob, proyectoOrigen } from "@/lib/export/export-module";
 import { ejecutarImportacion, estadoDestino, type EstadoDestino, type ProgresoImportacion, type ResultadoTabla } from "@/lib/import/ejecutar";
 import { consolidar, leerZip, type ArchivoLeido } from "@/lib/import/leer-zip";
 import { TABLAS_CONSERVADAS } from "@/lib/import/orden";
 import {
-  resumirVerificacion, usuariosFaltantes, verificarContraManifiestos, type ResultadoVerificacion,
+  compararConConteosReales, leerConteosReales, resumirVerificacion, usuariosFaltantes, verificarContraManifiestos,
+  type DiferenciaConteo, type ResultadoVerificacion,
 } from "@/lib/import/verificar";
 
 const ETIQUETA: Record<ResultadoVerificacion["estado"], { texto: string; variante: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -46,6 +48,8 @@ export default function MigracionDatos() {
   const [resultado, setResultado] = useState<ResultadoTabla[] | null>(null);
   const [verificando, setVerificando] = useState(false);
   const [verificacion, setVerificacion] = useState<ResultadoVerificacion[] | null>(null);
+  const [conteosTexto, setConteosTexto] = useState("");
+  const [difConteos, setDifConteos] = useState<DiferenciaConteo[] | null>(null);
 
   const plan = useMemo(() => (archivos.length > 0 ? consolidar(archivos, refDestino) : null), [archivos, refDestino]);
   const faltantes = useMemo(() => (plan && destino ? usuariosFaltantes(plan.usuariosOrigen, destino.usuarios) : []), [plan, destino]);
@@ -117,6 +121,15 @@ export default function MigracionDatos() {
     }
   }
 
+  function compararConteos() {
+    const reales = leerConteosReales(conteosTexto);
+    if (Object.keys(reales).length === 0) {
+      toast.error("No encontré conteos", { description: 'Pegue una línea por tabla, por ejemplo "proyectos | 1819".' });
+      return;
+    }
+    setDifConteos(compararConConteosReales(reales, archivos));
+  }
+
   function descargarInforme() {
     const informe = {
       generado_en: new Date().toISOString(),
@@ -124,6 +137,7 @@ export default function MigracionDatos() {
       archivos: archivos.map((a) => ({ nombre: a.nombre, modulo: a.manifiesto.modulo, generado_en: a.manifiesto.generado_en, origen: a.manifiesto.proyecto_origen })),
       importacion: resultado,
       verificacion,
+      comparacion_con_conteos_reales: difConteos,
     };
     descargarBlob(new Blob([JSON.stringify(informe, null, 2)], { type: "application/json" }), `informe-migracion-${new Date().toISOString().slice(0, 10)}.json`);
   }
@@ -276,6 +290,28 @@ export default function MigracionDatos() {
               </Button>
               {(resultado || verificacion) && (
                 <Button variant="outline" onClick={descargarInforme}><Download className="w-4 h-4 mr-2" />Descargar informe</Button>
+              )}
+            </div>
+            <div className="space-y-2 pt-3 border-t">
+              <label className="text-sm font-medium" htmlFor="conteos">Conteos reales del origen (recomendado)</label>
+              <p className="text-xs text-muted-foreground">
+                La exportación solo ve lo que el administrador puede ver: algunas tablas ocultan filas de otros usuarios. Pegue aquí "tabla | filas"
+                calculado con permisos de propietario en el origen (una línea por tabla) para comprobar que no falte nada.
+              </p>
+              <Textarea id="conteos" rows={5} value={conteosTexto} onChange={(e) => setConteosTexto(e.target.value)} placeholder={"empresas | 5\nproyectos | 1819"} />
+              <Button variant="outline" onClick={compararConteos} disabled={!conteosTexto.trim()}>Comparar con los archivos</Button>
+              {difConteos && difConteos.length === 0 && (
+                <Alert><CheckCircle2 className="h-4 w-4" /><AlertTitle>Coinciden con el origen</AlertTitle><AlertDescription>Todas las tablas informadas tienen en los archivos las mismas filas que en el origen.</AlertDescription></Alert>
+              )}
+              {difConteos && difConteos.length > 0 && (
+                <Alert variant="destructive">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{difConteos.length} tabla(s) incompletas respecto del origen</AlertTitle>
+                  <AlertDescription>
+                    {difConteos.map((d) => `${d.tabla}: origen ${d.reales}, archivos ${d.exportadas} (${d.faltan > 0 ? "faltan " + d.faltan : "sobran " + -d.faltan})`).join(" · ")}.
+                    Las filas ocultas por permisos hay que obtenerlas aparte.
+                  </AlertDescription>
+                </Alert>
               )}
             </div>
             {resumen && (

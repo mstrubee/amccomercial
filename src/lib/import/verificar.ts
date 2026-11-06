@@ -61,6 +61,44 @@ export function resumirVerificacion(r: ResultadoVerificacion[]): { ok: number; v
   };
 }
 
+export interface DiferenciaConteo {
+  tabla: string;
+  reales: number;
+  exportadas: number;
+  /** Positivo = en el origen hay más filas de las que salieron en la exportación. */
+  faltan: number;
+}
+
+/**
+ * Interpreta conteos pegados desde el origen: un par "tabla | n", "tabla,n" o "tabla n" por línea. Ignora encabezados y
+ * líneas que no sean un par válido.
+ */
+export function leerConteosReales(texto: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const linea of texto.split(/\r?\n/)) {
+    const m = /^\s*([a-z_][a-z_0-9]*)\s*[|,;\t ]\s*(\d+)\s*$/i.exec(linea);
+    if (m) out[m[1]] = Number(m[2]);
+  }
+  return out;
+}
+
+/**
+ * Contrasta los conteos REALES del origen (calculados con permisos de propietario, sin políticas RLS) con las filas que
+ * trajeron los archivos. Detecta lo que la exportación hecha desde la aplicación no puede ver: filas ocultas por RLS para el
+ * administrador (p. ej. las lecturas de menciones de otros usuarios). Una tabla ausente del reporte real se ignora.
+ */
+export function compararConConteosReales(reales: Record<string, number>, archivos: ArchivoLeido[]): DiferenciaConteo[] {
+  const exportadas = new Map<string, number>();
+  for (const a of archivos) for (const t of a.manifiesto.tablas) if (!exportadas.has(t.tabla)) exportadas.set(t.tabla, t.filas);
+  const out: DiferenciaConteo[] = [];
+  for (const t of ORDEN_CARGA) {
+    if (!(t in reales)) continue;
+    const e = exportadas.get(t) ?? 0;
+    if (e !== reales[t]) out.push({ tabla: t, reales: reales[t], exportadas: e, faltan: reales[t] - e });
+  }
+  return out;
+}
+
 /** Usuarios del origen que NO existen todavía en el destino (con el mismo id): hay que crearlos antes de importar. */
 export function usuariosFaltantes(origen: { id: string; email: string }[], destino: { id: string }[]): { id: string; email: string }[] {
   const ids = new Set(destino.map((u) => u.id));

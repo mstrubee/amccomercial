@@ -12,7 +12,7 @@ vi.mock("@/lib/export/fetch-table", () => ({
   },
 }));
 
-const { resumirVerificacion, usuariosFaltantes, verificarContraManifiestos } = await import("./verificar");
+const { compararConConteosReales, leerConteosReales, resumirVerificacion, usuariosFaltantes, verificarContraManifiestos } = await import("./verificar");
 
 async function archivo(tablas: Record<string, Fila[]>): Promise<ArchivoLeido> {
   const manifiesto: Manifiesto = {
@@ -65,6 +65,28 @@ describe("verificarContraManifiestos", () => {
       { tabla: "profiles", esperadas: 1, actuales: 1, estado: "volatil" },
       { tabla: "d", esperadas: 1, actuales: null, estado: "error" },
     ])).toEqual({ ok: 1, volatiles: 1, fallos: 2 });
+  });
+});
+
+describe("conteos reales del origen (detectan lo que oculta RLS)", () => {
+  it("lee pares tabla/número en varios formatos e ignora encabezados", () => {
+    const t = "tabla | filas\nempresas | 5\nproyectos,1819\nalertas 2614\nbasura sin numero\n";
+    expect(leerConteosReales(t)).toEqual({ empresas: 5, proyectos: 1819, alertas: 2614 });
+  });
+
+  it("marca la tabla cuando el origen tiene más filas que las exportadas (caso checklist_mention_reads: 21 vs 18)", async () => {
+    const a = await archivo({
+      checklist_mention_reads: Array.from({ length: 18 }, (_, i) => ({ id: String(i) })),
+      empresas: [{ id: "1" }, { id: "2" }],
+    });
+    const dif = compararConConteosReales({ checklist_mention_reads: 21, empresas: 2 }, [a]);
+    expect(dif).toEqual([{ tabla: "checklist_mention_reads", reales: 21, exportadas: 18, faltan: 3 }]);
+  });
+
+  it("sin diferencias cuando todo coincide, y una tabla que no viene en los archivos cuenta como 0 exportadas", async () => {
+    const a = await archivo({ empresas: [{ id: "1" }] });
+    expect(compararConConteosReales({ empresas: 1 }, [a])).toEqual([]);
+    expect(compararConConteosReales({ proyectos: 4 }, [a])).toEqual([{ tabla: "proyectos", reales: 4, exportadas: 0, faltan: 4 }]);
   });
 });
 
