@@ -1269,7 +1269,7 @@ export type Database = {
           categoria_id: string | null
           created_at: string
           created_by: string
-          fecha: string
+          fecha: string | null
           id: string
           monto_uf: number
           proyecto_empresa_id: string
@@ -1279,7 +1279,7 @@ export type Database = {
           categoria_id?: string | null
           created_at?: string
           created_by: string
-          fecha?: string
+          fecha?: string | null
           id?: string
           monto_uf?: number
           proyecto_empresa_id: string
@@ -1289,7 +1289,7 @@ export type Database = {
           categoria_id?: string | null
           created_at?: string
           created_by?: string
-          fecha?: string
+          fecha?: string | null
           id?: string
           monto_uf?: number
           proyecto_empresa_id?: string
