@@ -78,6 +78,10 @@ const TRIGGERS_PAUSABLES: [string, string][] = [
   ["profiles", "update_profiles_updated_at"],
 ];
 
+// Modo "reemplazar": estas tablas NO se vacían. profiles se completa por user_id (la crea el trigger de auth) y user_roles
+// contiene el rol del administrador que está importando (la función lo consulta en cada llamada).
+const CONSERVAR: string[] = ["profiles", "user_roles"];
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -142,6 +146,16 @@ Deno.serve(async (req) => {
       case "preparar": {
         for (const [t, n] of TRIGGERS_PAUSABLES) await sql.unsafe(`alter table public."${t}" disable trigger "${n}"`);
         return json({ ok: true, triggers_pausados: TRIGGERS_PAUSABLES.map((x) => x[1]) });
+      }
+
+      case "vaciar": {
+        // IRREVERSIBLE. Solo para el modo "reemplazar": borra los datos de las tablas importables y deja el destino vacío para
+        // copiar el origen exacto. Exige confirmar con el nombre del proyecto destino.
+        if (cuerpo.confirmar !== ref) return json({ error: `Para vaciar hay que confirmar con el nombre del proyecto destino (${ref})` }, 400);
+        const tablas = ORDEN.filter((t) => !CONSERVAR.includes(t));
+        // Un solo TRUNCATE con todas las tablas: Postgres lo acepta sin CASCADE porque ninguna tabla externa las referencia.
+        await sql.unsafe(`truncate table ${tablas.map((t) => `public."${t}"`).join(", ")}`);
+        return json({ ok: true, vaciadas: tablas.length, conservadas: CONSERVAR });
       }
 
       case "cargar": {

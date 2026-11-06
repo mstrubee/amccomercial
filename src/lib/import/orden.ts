@@ -66,6 +66,12 @@ export const ORDEN_CARGA: TablaNombre[] = [
   "hitos_proyecto_empresa_values",
 ];
 
+/**
+ * Tablas que el modo "reemplazar" NO vacía: profiles (la crea el trigger de auth y se completa por user_id) y user_roles
+ * (contiene el rol del administrador que está importando). La función edge lleva la misma lista; una prueba exige que coincidan.
+ */
+export const TABLAS_CONSERVADAS: TablaNombre[] = ["profiles", "user_roles"];
+
 /** Tablas que nunca se importan (secretos): se vuelven a cargar a mano en el destino. */
 export const TABLAS_NO_IMPORTABLES: TablaNombre[] = ["ai_provider_keys", "user_google_tokens"];
 

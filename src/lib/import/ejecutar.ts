@@ -27,6 +27,8 @@ export interface ProgresoImportacion {
   filasTabla: number;
 }
 
+export type ModoCarga = "completar" | "reemplazar";
+
 const TAMANO_LOTE = 500;
 
 async function llamar<T>(cuerpo: Record<string, unknown>): Promise<T> {
@@ -49,12 +51,21 @@ export function estadoDestino(): Promise<EstadoDestino> {
  */
 export async function ejecutarImportacion(
   plan: PlanCarga,
-  opciones: { secuenciaOrigen?: number | null; onProgreso?: (p: ProgresoImportacion) => void } = {},
+  opciones: {
+    secuenciaOrigen?: number | null;
+    onProgreso?: (p: ProgresoImportacion) => void;
+    /** "completar" (por defecto): omite las filas que ya existen. "reemplazar": BORRA los datos del destino y copia el origen exacto. */
+    modo?: ModoCarga;
+    /** Nombre del proyecto destino; obligatorio en modo "reemplazar" (la función lo vuelve a exigir). */
+    refDestino?: string;
+  } = {},
 ): Promise<{ tablas: ResultadoTabla[]; secuencia: number | null }> {
   if (plan.problemas.length > 0) throw new Error("El plan tiene problemas bloqueantes: " + plan.problemas.join("; "));
+  if (opciones.modo === "reemplazar" && !opciones.refDestino) throw new Error("El modo reemplazar necesita el nombre del proyecto destino.");
   const resultado: ResultadoTabla[] = [];
   await llamar({ accion: "preparar" });
   try {
+    if (opciones.modo === "reemplazar") await llamar({ accion: "vaciar", confirmar: opciones.refDestino });
     for (const [i, t] of plan.tablas.entries()) {
       const col = AUTORREFERENCIAS[t.tabla as TablaNombre];
       const niveles = col ? nivelesPorPadre(t.filas as Record<string, unknown>[], col) : [t.filas];

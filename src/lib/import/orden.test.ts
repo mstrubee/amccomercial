@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AUTORREFERENCIAS, nivelesPorPadre, ORDEN_CARGA, TABLAS_NO_IMPORTABLES, trozos } from "./orden";
+import { AUTORREFERENCIAS, nivelesPorPadre, ORDEN_CARGA, TABLAS_CONSERVADAS, TABLAS_NO_IMPORTABLES, trozos } from "./orden";
 
 const leer = (ruta: string) => readFileSync(resolve(__dirname, "../../../", ruta), "utf8").replace(/\r\n/g, "\n");
 const esquema = leer("supabase/schema/esquema-completo.sql");
@@ -49,6 +49,25 @@ describe("función edge import-data", () => {
     const fn = leer("supabase/functions/import-data/index.ts");
     expect(fn).not.toMatch(/\$1::jsonb/);
     expect((fn.match(/\$1::text::jsonb/g) ?? []).length).toBe(2);
+  });
+
+  it("modo reemplazar: la lista de tablas conservadas de la función coincide con la del cliente", () => {
+    const fn = leer("supabase/functions/import-data/index.ts");
+    const bloque = /const CONSERVAR: string\[\] = \[([^\]]*)\];/.exec(fn)![1];
+    expect([...bloque.matchAll(/"([^"]+)"/g)].map((m) => m[1])).toEqual(TABLAS_CONSERVADAS);
+    expect(fn).toMatch(/cuerpo\.confirmar !== ref/);
+  });
+
+  it("modo reemplazar: el TRUNCATE no deja fuera ninguna tabla que referencie a una que se vacía", () => {
+    const vaciadas = new Set<string>(ORDEN_CARGA.filter((t) => !(TABLAS_CONSERVADAS as string[]).includes(t)));
+    for (const f of fks) {
+      if (f.ref.startsWith("auth.")) continue;
+      if (vaciadas.has(f.ref)) expect(vaciadas.has(f.t), `${f.t} referencia a ${f.ref} (que se vacía) pero no se vaciaría: el TRUNCATE fallaría`).toBe(true);
+    }
+  });
+
+  it("las tablas conservadas no se pueden vaciar por accidente: son las de usuarios y roles", () => {
+    expect(TABLAS_CONSERVADAS).toEqual(["profiles", "user_roles"]);
   });
 });
 

@@ -9,12 +9,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { descargarBlob, proyectoOrigen } from "@/lib/export/export-module";
 import { ejecutarImportacion, estadoDestino, type EstadoDestino, type ProgresoImportacion, type ResultadoTabla } from "@/lib/import/ejecutar";
 import { consolidar, leerZip, type ArchivoLeido } from "@/lib/import/leer-zip";
+import { TABLAS_CONSERVADAS } from "@/lib/import/orden";
 import {
   resumirVerificacion, usuariosFaltantes, verificarContraManifiestos, type ResultadoVerificacion,
 } from "@/lib/import/verificar";
@@ -36,6 +38,7 @@ export default function MigracionDatos() {
   const [destino, setDestino] = useState<EstadoDestino | null>(null);
   const [consultando, setConsultando] = useState(false);
   const [secuencia, setSecuencia] = useState("");
+  const [reemplazar, setReemplazar] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [textoConfirmacion, setTextoConfirmacion] = useState("");
   const [importando, setImportando] = useState(false);
@@ -46,7 +49,11 @@ export default function MigracionDatos() {
 
   const plan = useMemo(() => (archivos.length > 0 ? consolidar(archivos, refDestino) : null), [archivos, refDestino]);
   const faltantes = useMemo(() => (plan && destino ? usuariosFaltantes(plan.usuariosOrigen, destino.usuarios) : []), [plan, destino]);
-  const tablasConDatos = destino ? Object.entries(destino.conteos).filter(([t, n]) => n > 0 && t !== "profiles").length : 0;
+  const conservadas = TABLAS_CONSERVADAS as string[];
+  // profiles y user_roles traen datos sembrados (los usuarios y el rol del administrador): no cuentan como "datos importados".
+  const tablasConDatos = destino ? Object.entries(destino.conteos).filter(([t, n]) => n > 0 && !conservadas.includes(t)).length : 0;
+  const filasABorrar = destino ? Object.entries(destino.conteos).filter(([t]) => !conservadas.includes(t)).reduce((s, [, n]) => s + n, 0) : 0;
+  const textoConfirmacionEsperado = reemplazar ? `REEMPLAZAR ${refDestino}` : refDestino;
   const puedeImportar = !!plan && plan.problemas.length === 0 && plan.tablas.length > 0 && !!destino && faltantes.length === 0 && !importando;
 
   async function alElegirArchivos(e: React.ChangeEvent<HTMLInputElement>) {
@@ -86,7 +93,7 @@ export default function MigracionDatos() {
     setResultado(null);
     try {
       const n = secuencia.trim() === "" ? null : Number(secuencia);
-      const r = await ejecutarImportacion(plan, { secuenciaOrigen: Number.isFinite(n) ? n : null, onProgreso: setProgreso });
+      const r = await ejecutarImportacion(plan, { secuenciaOrigen: Number.isFinite(n) ? n : null, onProgreso: setProgreso, modo: reemplazar ? "reemplazar" : "completar", refDestino });
       setResultado(r.tablas);
       setDestino(await estadoDestino());
       toast.success("Importación terminada", { description: `${r.tablas.reduce((s, t) => s + t.insertadas, 0)} filas insertadas. Ahora verifique el resultado.` });
@@ -195,11 +202,20 @@ export default function MigracionDatos() {
                 <AlertDescription>Deben existir antes de importar, con el mismo id: {faltantes.map((u) => u.email).join(", ")}.</AlertDescription>
               </Alert>
             )}
-            {destino && tablasConDatos > 0 && (
+            {destino && tablasConDatos > 0 && !reemplazar && (
               <Alert>
                 <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>El destino ya tiene datos</AlertTitle>
-                <AlertDescription>La carga es repetible: las filas que ya existen se omiten, no se duplican ni se modifican.</AlertDescription>
+                <AlertTitle>El destino ya tiene datos importados</AlertTitle>
+                <AlertDescription>Modo completar: las filas que ya existen se omiten, no se duplican ni se modifican. Para una réplica exacta use "Reemplazar".</AlertDescription>
+              </Alert>
+            )}
+            {destino && reemplazar && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Modo reemplazar: se BORRARÁ lo que hay en el destino</AlertTitle>
+                <AlertDescription>
+                  Hoy el destino tiene {filasABorrar.toLocaleString()} fila(s) en tablas que se vaciarán antes de copiar. Los usuarios, perfiles y roles no se borran. No se puede deshacer.
+                </AlertDescription>
               </Alert>
             )}
             <div className="flex flex-wrap items-end gap-3">
@@ -207,9 +223,13 @@ export default function MigracionDatos() {
                 <label className="text-sm font-medium" htmlFor="seq">Último número de proyecto en el origen (opcional)</label>
                 <Input id="seq" className="w-64" inputMode="numeric" placeholder="p. ej. 1994" value={secuencia} onChange={(e) => setSecuencia(e.target.value.replace(/\D/g, ""))} disabled={importando} />
               </div>
-              <Button onClick={() => setConfirmar(true)} disabled={!puedeImportar}>
+              <label className="flex items-start gap-2 text-sm cursor-pointer max-w-xl">
+                <Checkbox checked={reemplazar} onCheckedChange={(c) => setReemplazar(c === true)} disabled={importando} className="mt-0.5" />
+                <span><strong>Reemplazar (réplica exacta).</strong> Borra primero los datos de este sistema (salvo usuarios, perfiles y roles) y copia exactamente lo de los archivos. Sin esta opción solo se completan las filas que faltan.</span>
+              </label>
+              <Button variant={reemplazar ? "destructive" : "default"} onClick={() => setConfirmar(true)} disabled={!puedeImportar}>
                 {importando ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
-                Importar datos
+                {reemplazar ? "Reemplazar e importar" : "Importar datos"}
               </Button>
             </div>
             {!destino && plan.problemas.length === 0 && <p className="text-xs text-muted-foreground">Primero consulte el destino: así se comprueba que los usuarios existan.</p>}
@@ -288,16 +308,17 @@ export default function MigracionDatos() {
       <AlertDialog open={confirmar} onOpenChange={setConfirmar}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Importar los datos en {refDestino}?</AlertDialogTitle>
+            <AlertDialogTitle>{reemplazar ? `¿BORRAR y reemplazar los datos de ${refDestino}?` : `¿Importar los datos en ${refDestino}?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              Se insertarán hasta {plan?.totalFilas.toLocaleString()} filas en {plan?.tablas.length} tablas. No se borra ni se modifica nada que ya exista.
-              Escriba el nombre del proyecto destino para confirmar.
+              {reemplazar
+                ? `Se borrarán primero ${filasABorrar.toLocaleString()} fila(s) del destino (no se pueden recuperar) y luego se copiarán ${plan?.totalFilas.toLocaleString()} fila(s) en ${plan?.tablas.length} tablas. Usuarios, perfiles y roles se conservan. Escriba exactamente "${textoConfirmacionEsperado}" para confirmar.`
+                : `Se insertarán hasta ${plan?.totalFilas.toLocaleString()} filas en ${plan?.tablas.length} tablas. No se borra ni se modifica nada que ya exista. Escriba el nombre del proyecto destino para confirmar.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input value={textoConfirmacion} onChange={(e) => setTextoConfirmacion(e.target.value)} placeholder={refDestino} />
+          <Input value={textoConfirmacion} onChange={(e) => setTextoConfirmacion(e.target.value)} placeholder={textoConfirmacionEsperado} />
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <Button onClick={importar} disabled={textoConfirmacion.trim() !== refDestino}>Importar</Button>
+            <Button variant={reemplazar ? "destructive" : "default"} onClick={importar} disabled={textoConfirmacion.trim() !== textoConfirmacionEsperado}>{reemplazar ? "Borrar y reemplazar" : "Importar"}</Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
