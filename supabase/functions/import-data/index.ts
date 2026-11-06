@@ -152,17 +152,20 @@ Deno.serve(async (req) => {
         if (filas.length === 0) return json({ tabla, enviadas: 0, insertadas: 0, existentes: 0 });
         const texto = JSON.stringify(filas);
         // jsonb_populate_recordset convierte cada fila al tipo exacto de la tabla (uuid, timestamptz, jsonb, arreglos).
+        // OJO: el parámetro se declara pasando primero por text y recién después a jsonb. Si se declarara directo como jsonb, el driver
+        // (postgres.js) detecta ese tipo y vuelve a codificar el texto como JSON: llega un texto suelto y falla con
+        // "cannot call jsonb_populate_recordset on a non-array".
         const insertadas = tabla === "profiles"
           // El trigger on_auth_user_created ya creó un perfil por usuario: se completa con los datos del origen.
           ? await sql.unsafe(
-              `insert into public."profiles" select * from jsonb_populate_recordset(null::public."profiles", $1::jsonb)
+              `insert into public."profiles" select * from jsonb_populate_recordset(null::public."profiles", $1::text::jsonb)
                on conflict (user_id) do update set id = excluded.id, display_name = excluded.display_name, created_at = excluded.created_at,
                  updated_at = excluded.updated_at, last_seen_at = excluded.last_seen_at, activity_status = excluded.activity_status,
                  current_section = excluded.current_section returning 1`,
               [texto],
             )
           : await sql.unsafe(
-              `insert into public."${tabla}" select * from jsonb_populate_recordset(null::public."${tabla}", $1::jsonb) on conflict do nothing returning 1`,
+              `insert into public."${tabla}" select * from jsonb_populate_recordset(null::public."${tabla}", $1::text::jsonb) on conflict do nothing returning 1`,
               [texto],
             );
         return json({ tabla, enviadas: filas.length, insertadas: insertadas.length, existentes: filas.length - insertadas.length });

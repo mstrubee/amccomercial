@@ -44,6 +44,14 @@ describe("orden de carga", () => {
   });
 });
 
+describe("función edge import-data", () => {
+  it("pasa el JSON por text antes de jsonb (si no, el driver lo codifica dos veces y la carga falla)", () => {
+    const fn = leer("supabase/functions/import-data/index.ts");
+    expect(fn).not.toMatch(/\$1::jsonb/);
+    expect((fn.match(/\$1::text::jsonb/g) ?? []).length).toBe(2);
+  });
+});
+
 describe("nivelesPorPadre", () => {
   it("pone cada padre antes que sus hijos aunque lleguen desordenados", () => {
     const filas = [
