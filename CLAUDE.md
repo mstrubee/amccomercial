@@ -72,8 +72,14 @@ ejecutaron guardados reales que cambiaron estatus de empresas y borraron filas c
 2. **Verificar antes de proponer publicar:** `npx tsc --noEmit -p tsconfig.app.json`, `npx vitest run` y `npm run build`
    sin errores. Estas verificaciones NO tocan la base de datos; cualquier prueba que necesite la base sigue prohibida
    (ver la regla de arriba) y queda pendiente para que la verifique el usuario.
-3. **Mostrar al usuario un resumen** de qué cambia y por qué, y esperar un **"publícalo"** explícito. Que el usuario haya
-   pedido el cambio NO es permiso para publicarlo. Un "publícalo" vale solo para ese cambio.
+3. **Mostrar al usuario un resumen** de qué cambia y por qué, **con el link para revisarlo**, y esperar un
+   **"publícalo"** explícito. Que el usuario haya pedido el cambio NO es permiso para publicarlo. Un "publícalo" vale
+   solo para ese cambio.
+   - Subir la rama a GitHub (nunca `main`) y enviar SIEMPRE el link de revisión: el pull request si existe; si no,
+     `https://github.com/mstrubee/amccomercial/compare/main...<rama>`, que muestra exactamente qué cambió.
+   - El link de vista previa de Vercel (`https://amccomercial-git-<rama>-amc-821e.vercel.app`) solo sirve si las vistas
+     previas tienen un Supabase de pruebas configurado. Hoy NO lo tienen, a propósito (para que nadie pruebe sobre la base
+     real), así que no se envía como forma de probar. Nunca configurar las vistas previas con la base de producción.
 4. **Publicar:** unir la rama a `main` mediante pull request (GitHub borra la rama sola: "Automatically delete head
    branches" está activado). Si no hay herramienta de pull requests, unir la rama a `main` localmente, hacer push de
    `main` y borrar la rama a mano (`git push origin --delete <rama>`).
