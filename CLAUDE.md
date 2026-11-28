@@ -62,3 +62,26 @@ ejecutaron guardados reales que cambiaron estatus de empresas y borraron filas c
 - Nunca pegar en el chat claves secretas (service_role, secretos de Google, claves de IA); los secretos se cargan en los
   paneles de Supabase y Vercel.
 - Estado de la migración, pendientes y plan de recuperación ante un corte de Vercel: `docs/migracion/`.
+
+## FLUJO DE TRABAJO PARA CAMBIOS DE CÓDIGO
+
+`main` es producción: todo lo que llega a `main` lo ven los usuarios en minutos. Por eso:
+
+1. **Una rama por cambio**, creada desde `main` actualizado (`git fetch` primero), con nombre descriptivo
+   (por ejemplo `claude/ajuste-reporteria`). Nunca commitear ni hacer push directo a `main`.
+2. **Verificar antes de proponer publicar:** `npx tsc --noEmit -p tsconfig.app.json`, `npx vitest run` y `npm run build`
+   sin errores. Estas verificaciones NO tocan la base de datos; cualquier prueba que necesite la base sigue prohibida
+   (ver la regla de arriba) y queda pendiente para que la verifique el usuario.
+3. **Mostrar al usuario un resumen** de qué cambia y por qué, y esperar un **"publícalo"** explícito. Que el usuario haya
+   pedido el cambio NO es permiso para publicarlo. Un "publícalo" vale solo para ese cambio.
+4. **Publicar:** unir la rama a `main` mediante pull request (GitHub borra la rama sola: "Automatically delete head
+   branches" está activado). Si no hay herramienta de pull requests, unir la rama a `main` localmente, hacer push de
+   `main` y borrar la rama a mano (`git push origin --delete <rama>`).
+5. **Comprobar** que Vercel terminó el despliegue de producción (estado READY) y que https://amccomercial.vercel.app
+   responde. Si algo salió mal: en Vercel → Deployments, **Instant Rollback** a la versión anterior y avisar al usuario.
+6. Si el usuario no aprueba el cambio, la rama se descarta y producción no se toca.
+
+Cambios en funciones edge de Supabase (`supabase/functions/`): además de unir a `main`, hay que desplegarlas
+(`npx supabase@latest functions deploy <nombre> --remote=clcbobbubngjglnpptqa`), y eso también requiere el "publícalo".
+Cambios de esquema de la base (migraciones) siguen la regla de la base de datos: permiso explícito aparte, mostrando qué
+cambia.
