@@ -72,9 +72,9 @@ ejecutaron guardados reales que cambiaron estatus de empresas y borraron filas c
 2. **Verificar antes de proponer publicar:** `npx tsc --noEmit -p tsconfig.app.json`, `npx vitest run` y `npm run build`
    sin errores. Estas verificaciones NO tocan la base de datos; cualquier prueba que necesite la base sigue prohibida
    (ver la regla de arriba) y queda pendiente para que la verifique el usuario.
-3. **Mostrar al usuario un resumen** de qué cambia y por qué, **con el link para revisarlo**, y esperar un
-   **"publícalo"** explícito. Que el usuario haya pedido el cambio NO es permiso para publicarlo. Un "publícalo" vale
-   solo para ese cambio.
+3. **Mostrar al usuario un resumen** de qué cambia y por qué, **con el link para revisarlo**, y terminar con la
+   pregunta exacta **"¿Publicar cambio en producción?"**. Solo un "sí" explícito a esa pregunta autoriza publicar. Que el
+   usuario haya pedido el cambio NO es permiso para publicarlo, y cada "sí" vale solo para ese cambio.
    - Subir la rama a GitHub (nunca `main`) y enviar SIEMPRE el link de revisión: el pull request si existe; si no,
      `https://github.com/mstrubee/amccomercial/compare/main...<rama>`, que muestra exactamente qué cambió.
    - El link de vista previa de Vercel (`https://amccomercial-git-<rama>-amc-821e.vercel.app`) solo sirve si las vistas
@@ -88,6 +88,19 @@ ejecutaron guardados reales que cambiaron estatus de empresas y borraron filas c
 6. Si el usuario no aprueba el cambio, la rama se descarta y producción no se toca.
 
 Cambios en funciones edge de Supabase (`supabase/functions/`): además de unir a `main`, hay que desplegarlas
-(`npx supabase@latest functions deploy <nombre> --remote=clcbobbubngjglnpptqa`), y eso también requiere el "publícalo".
-Cambios de esquema de la base (migraciones) siguen la regla de la base de datos: permiso explícito aparte, mostrando qué
-cambia.
+(`npx supabase@latest functions deploy <nombre> --remote=clcbobbubngjglnpptqa`), y eso también requiere el "sí" a
+"¿Publicar cambio en producción?".
+
+### Cambios que involucran la base de datos: van directo a producción
+
+No existe un entorno de pruebas con datos, así que la efectividad de un cambio que involucra la base (datos mal
+almacenados, correcciones de filas, migraciones de esquema, o código cuyo efecto depende de los datos reales) solo se
+puede revisar en producción. Por eso esos cambios se aplican directo en producción, sin etapa de revisión previa:
+
+- **Correcciones de datos y migraciones:** se aplican directamente en la base de producción, pero SIEMPRE con la regla de
+  la base de datos: antes, mostrar tabla y filas (nombres legibles), valor actual → valor nuevo y el motivo, y esperar un
+  "sí" explícito. Ese permiso vale solo para esa acción.
+- **Código relacionado con la base:** se prepara igual en una rama y se verifica (tsc, pruebas, build), pero se propone
+  publicar de inmediato con "¿Publicar cambio en producción?", porque la revisión real la hace el usuario en producción.
+- Después de aplicar, decirle al usuario qué revisar en producción para confirmar que funcionó. Las pruebas con la base
+  siguen siendo del usuario, no de Claude.
