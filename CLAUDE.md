@@ -23,7 +23,7 @@ Ante cualquier duda: describir el cambio en texto y esperar aprobación. Nunca e
 ### Qué base es producción (desde 2026-11-28)
 
 - **Producción = Supabase `clcbobbubngjglnpptqa`** + Vercel (https://amccomercial.vercel.app, publicado desde la rama
-  `migracion-vercel`). Contiene los datos reales.
+  `main`). Contiene los datos reales.
 - El Supabase viejo de Lovable (`bprwbhvhuetjnmsjqfcm`) está pausado y su dominio ya no existe. No usarlo.
 - **`localhost` es producción:** con `.env.local` (o las variables de Vercel) la app local apunta al Supabase de producción.
   Probar en localhost equivale a probar en producción.
@@ -57,7 +57,8 @@ ejecutaron guardados reales que cambiaron estatus de empresas y borraron filas c
 
 ### Otras reglas
 
-- No subir nada a `main` sin permiso explícito. La versión en producción es la rama `migracion-vercel`.
+- `main` es la rama de producción: Vercel publica cada cambio que llega a `main`. No subir nada a `main` sin permiso
+  explícito del usuario; los cambios se preparan en otra rama. Lovable ya no está conectado al repositorio.
 - Nunca pegar en el chat claves secretas (service_role, secretos de Google, claves de IA); los secretos se cargan en los
   paneles de Supabase y Vercel.
 - Estado de la migración, pendientes y plan de recuperación ante un corte de Vercel: `docs/migracion/`.

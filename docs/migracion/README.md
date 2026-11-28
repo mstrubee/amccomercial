@@ -5,9 +5,9 @@
 | Pieza | Dónde |
 |---|---|
 | Aplicación | Vercel, proyecto `amccomercial` (equipo `amc-821e`), https://amccomercial.vercel.app |
-| Rama publicada como producción | `migracion-vercel` (Branch Tracking de Production en Vercel) |
+| Rama publicada como producción | `main` (Branch Tracking de Production en Vercel). `migracion-vercel` quedó como histórica. |
 | Base de datos, Auth, Storage, funciones | Supabase `clcbobbubngjglnpptqa` |
-| Código | GitHub `mstrubee/amccomercial`, rama `migracion-vercel` |
+| Código | GitHub `mstrubee/amccomercial`, rama `main` |
 
 **Corte de emergencia:** el Supabase de Lovable (`bprwbhvhuetjnmsjqfcm`) quedó pausado y su dominio dejó de existir, y
 producción estaba caída. Como nadie trabajó en Lovable después del 2026-11-06, el proyecto nuevo pasó a producción con
@@ -32,7 +32,7 @@ la copia de datos de esa fecha (58 tablas, 27.880 filas, reconciliadas contra pr
 - Cada usuario conecta su Google Calendar la primera vez (los permisos personales no se migraron, por diseño).
 - Decidir plan de Vercel (Hobby es "personal or non-commercial") y de Supabase (Free se pausa con poca actividad
   y no tiene respaldos diarios; Pro no se pausa).
-- Opcional: dominio propio, unir `migracion-vercel` a `main`, IA con Claude, borrar el proyecto pausado de Lovable.
+- Opcional: dominio propio, IA con Claude, borrar el proyecto pausado de Lovable.
 
 ## Plan de recuperación si Vercel corta o elimina el proyecto
 
@@ -43,7 +43,7 @@ Los datos están en Supabase y el código en GitHub: un corte de Vercel no pierd
 2. Variables (Production): `VITE_SUPABASE_URL` = `https://clcbobbubngjglnpptqa.supabase.co`,
    `VITE_SUPABASE_PROJECT_ID` = `clcbobbubngjglnpptqa`, `VITE_SUPABASE_PUBLISHABLE_KEY` = clave publicable del panel de
    Supabase (Settings → API Keys; es pública por diseño).
-3. Settings → Environments → Production → Branch Tracking = `migracion-vercel`. Desplegar.
+3. Settings → Environments → Production → Branch Tracking = `main`. Desplegar.
 4. Si cambió la dirección: Supabase → Auth → URL Configuration (Site URL y Redirect URLs `https://<nueva>/**`) y
    Edge Functions → Secrets → `APP_BASE_URL` (sin barra final).
 5. Avisar a los usuarios. Con dominio propio basta con reapuntar el DNS.
