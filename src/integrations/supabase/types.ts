@@ -259,6 +259,7 @@ export type Database = {
           estado: string
           id: string
           imagenes: string[] | null
+          numero: number
           prioridad: string
           titulo: string
           updated_at: string | null
@@ -274,6 +275,7 @@ export type Database = {
           estado?: string
           id?: string
           imagenes?: string[] | null
+          numero?: number
           prioridad?: string
           titulo?: string
           updated_at?: string | null
@@ -289,6 +291,7 @@ export type Database = {
           estado?: string
           id?: string
           imagenes?: string[] | null
+          numero?: number
           prioridad?: string
           titulo?: string
           updated_at?: string | null

@@ -104,3 +104,28 @@ puede revisar en producción. Por eso esos cambios se aplican directo en producc
   publicar de inmediato con "¿Publicar cambio en producción?", porque la revisión real la hace el usuario en producción.
 - Después de aplicar, decirle al usuario qué revisar en producción para confirmar que funcionó. Las pruebas con la base
   siguen siendo del usuario, no de Claude.
+
+## NOTAS DEL SISTEMA (/notas): "REVISAR LA NOTA N"
+
+Cada nota de la sección Notas (tabla `admin_notas`) tiene un número fijo y visible (`#N`, columna `numero`). El número
+no cambia aunque se eliminen otras notas, así que el usuario puede referirse a una nota por su número.
+
+Cuando el usuario pida **"revisar la nota N"** (o "revisa la #N"), se hace lo mismo que el botón "Mejorar con IA" del
+diálogo de la nota, pero directamente en la conversación:
+
+1. **Leer solo esa nota**: título, descripción, prioridad, estado, elemento capturado e imágenes. El pedido autoriza
+   solo esa lectura (GET/SELECT de esa fila), nada más. Es preferible verla en la app, en el navegador integrado con la
+   sesión del usuario; si no se puede, usar un SELECT con `WHERE numero = N`.
+2. **Ubicar en el código** la pantalla y el componente a los que se refiere la nota, leyendo solo archivos y sin tocar
+   la base, para que la propuesta sea concreta.
+3. **Proponer en la conversación una versión revisada** de la nota:
+   - un título claro;
+   - qué pasa hoy (o qué falta) y qué se quiere lograr;
+   - el comportamiento esperado, paso a paso si corresponde, con los nombres reales de pantallas y campos;
+   - cómo se comprueba que quedó resuelta;
+   - la prioridad sugerida y las dudas abiertas (lo que no se entiende de la nota original).
+4. **Preguntar si ese es el propósito** de la nota y ajustar la propuesta hasta que el usuario lo confirme.
+5. **No guardar la versión revisada en la nota**, salvo que el usuario lo pida expresamente: la descripción es texto
+   escrito por un usuario (ver la regla de integridad de datos). Si lo pide, mostrar antes → después y esperar el "sí".
+6. **No empezar a implementar** hasta que el usuario lo pida. Cuando lo pida, seguir el flujo de trabajo para cambios de
+   código.

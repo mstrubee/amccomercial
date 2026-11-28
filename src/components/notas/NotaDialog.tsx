@@ -25,7 +25,7 @@ interface Props {
   onCreada?: () => void;
 }
 
-const EMPTY: Omit<AdminNota, "id" | "user_id" | "created_at" | "updated_at" | "deleted_at"> = {
+const EMPTY: Omit<AdminNota, "id" | "numero" | "user_id" | "created_at" | "updated_at" | "deleted_at"> = {
   titulo: "",
   contenido: "",
   prioridad: "media",
@@ -123,7 +123,9 @@ export default function NotaDialog({ open, onOpenChange, nota, elementoInicial, 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar nota" : "Nueva nota"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? `Editar nota${nota?.numero != null ? ` #${nota.numero}` : ""}` : "Nueva nota"}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 pt-2">

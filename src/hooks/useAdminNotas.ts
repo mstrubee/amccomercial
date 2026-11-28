@@ -7,6 +7,8 @@ export type EstadoNota = "pendiente" | "en_progreso" | "resuelto";
 
 export interface AdminNota {
   id: string;
+  /** Número fijo de la nota (#1, #2…), asignado por la base al crearla. Null solo si la columna aún no existe. */
+  numero: number | null;
   user_id: string;
   titulo: string;
   contenido: string;
@@ -84,7 +86,8 @@ export function useCrearNota() {
 export function useActualizarNota() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...changes }: Partial<AdminNota> & { id: string }) => {
+    // El número de la nota es fijo: nunca se actualiza desde la app.
+    mutationFn: async ({ id, ...changes }: Partial<Omit<AdminNota, "numero">> & { id: string }) => {
       const { error } = await supabase.from("admin_notas").update(changes).eq("id", id);
       if (error) throw error;
     },

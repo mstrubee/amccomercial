@@ -30,6 +30,11 @@ function Badge({ label, color, bg }: { label: string; color: string; bg: string 
   );
 }
 
+function NumeroNota({ numero }: { numero: number | null }) {
+  if (numero == null) return null;
+  return <span className="font-mono text-xs text-muted-foreground mr-1.5">#{numero}</span>;
+}
+
 function NotaCard({ nota, onEdit, onDelete }: { nota: AdminNota; onEdit: () => void; onDelete: () => void }) {
   const p = PRIORIDAD_CONFIG[nota.prioridad];
   const e = ESTADO_CONFIG[nota.estado];
@@ -40,7 +45,10 @@ function NotaCard({ nota, onEdit, onDelete }: { nota: AdminNota; onEdit: () => v
       className="bg-card border border-border rounded-xl p-4 space-y-3 hover:shadow-md transition-shadow"
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-medium text-sm leading-snug">{nota.titulo}</h3>
+        <h3 className="font-medium text-sm leading-snug">
+          <NumeroNota numero={nota.numero} />
+          {nota.titulo}
+        </h3>
         <div className="flex items-center gap-1 shrink-0">
           <button onClick={onEdit} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
             <Pencil className="w-3.5 h-3.5" />
@@ -111,6 +119,7 @@ async function exportarNotas(notas: AdminNota[]) {
       }
       return {
         id: nota.id,
+        numero: nota.numero,
         titulo: nota.titulo,
         contenido: nota.contenido,
         prioridad: nota.prioridad,
@@ -312,7 +321,10 @@ export default function AdminNotas() {
                 return (
                   <div key={nota.id} className="flex items-center justify-between gap-3 bg-muted/50 border border-border rounded-xl px-4 py-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium truncate">{nota.titulo}</p>
+                      <p className="text-sm font-medium truncate">
+                        <NumeroNota numero={nota.numero} />
+                        {nota.titulo}
+                      </p>
                       <div className="flex items-center gap-2 mt-1">
                         <Badge label={p.label} color={p.color} bg={p.bg} />
                         <span className="text-[10px] text-muted-foreground">Eliminada {deletedAgo}</span>
