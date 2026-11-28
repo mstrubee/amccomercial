@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { MODULOS, TABLAS_EXCLUIDAS, todasLasTablas, type ModuloKey, type TablaNombre } from "./registry";
-import { contarFilas, traerTabla } from "./fetch-table";
+import { contarFilas, traerTabla, traerUsuariosAuth } from "./fetch-table";
 import { columnasDe, huellaTabla, toCsv, type Fila } from "./serialize";
 
 export const VERSION_EXPORT = 1;
@@ -127,6 +127,24 @@ export async function exportarModulo(
       });
       totalFilas += leida.filas.length;
       for (const a of leida.advertencias) advertencias.push(`${tabla}: ${a}`);
+    }
+    if (modulo === "usuarios") {
+      // Los correos solo existen en auth.users: se piden a manage-users (solo admin).
+      opciones.onProgreso?.({ tabla: "auth_usuarios", indice: def.tablas.length + 1, total: def.tablas.length + 1 });
+      const auth = await traerUsuariosAuth();
+      const columnas = columnasDe(auth.filas);
+      zip.file("datos/auth_usuarios.json", JSON.stringify(auth.filas, null, 2));
+      zip.file("csv/auth_usuarios.csv", toCsv(auth.filas, columnas));
+      manifiesto.tablas.push({
+        tabla: "auth_usuarios",
+        filas: auth.filas.length,
+        filas_esperadas: auth.conteoFinal,
+        sha256: await huellaTabla(auth.filas),
+        columnas,
+        advertencias: auth.advertencias,
+      });
+      totalFilas += auth.filas.length;
+      for (const a of auth.advertencias) advertencias.push(`auth_usuarios: ${a}`);
     }
     if (modulo === "reuniones") {
       const vista = await vistaReuniones(cache.get("empresa_checklist_items") ?? []);

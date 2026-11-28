@@ -25,6 +25,25 @@ export async function contarFilas(tabla: TablaNombre): Promise<number> {
   return count ?? 0;
 }
 
+/**
+ * Solo lectura: usuarios de auth (id, correo, fecha de alta, roles) con la
+ * función admin `manage-users`. Los correos no están en `profiles`: viven solo
+ * en auth.users, y sin ellos no se pueden recrear las cuentas en el destino.
+ * No incluye contraseñas (no son accesibles).
+ */
+export async function traerUsuariosAuth(): Promise<TablaLeida> {
+  const { data, error } = await supabase.functions.invoke("manage-users", { body: { action: "list" } });
+  if (error) throw new Error(`auth.users: ${error.message}`);
+  if (!Array.isArray(data)) throw new Error("auth.users: respuesta inesperada de manage-users");
+  const filas = data as Fila[];
+  const advertencias: string[] = [];
+  // auth.admin.listUsers() devuelve 50 por página por defecto.
+  if (filas.length >= 50) {
+    advertencias.push("manage-users devolvió 50 o más usuarios y la lista puede estar paginada: compararla con el total de Usuarios en pantalla.");
+  }
+  return { filas, conteoInicial: null, conteoFinal: filas.length, advertencias };
+}
+
 async function contarSinFallar(tabla: TablaNombre): Promise<number | null> {
   try {
     return await contarFilas(tabla);
